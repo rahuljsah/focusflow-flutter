@@ -11,6 +11,7 @@ class TasksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tasks = controller.tasks;
+    final completedCount = tasks.where((t) => t.isDone).length;
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
@@ -20,63 +21,87 @@ class TasksScreen extends StatelessWidget {
       ),
       body: tasks.isEmpty
           ? const Center(child: Text('No tasks yet. Add your first focus goal.'))
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-              itemCount: tasks.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final task = tasks[index];
-                final isSelected = controller.activeTaskId == task.id;
-                return Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    side: BorderSide(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(
-                              context,
-                            ).colorScheme.outlineVariant.withValues(alpha: 0.4),
-                      width: isSelected ? 1.8 : 1,
-                    ),
-                  ),
-                  child: ListTile(
-                    onTap: () => controller.selectActiveTask(task.id),
-                    leading: Checkbox(
-                      value: task.isDone,
-                      onChanged: (_) => controller.toggleTaskDone(task.id),
-                    ),
-                    title: Text(
-                      task.title,
-                      style: TextStyle(
-                        decoration: task.isDone
-                            ? TextDecoration.lineThrough
-                            : null,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+          : Column(
+              children: [
+                if (completedCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _PriorityBadge(priority: task.priority),
                         Text(
-                          '${task.completedPomodoros}/${task.estimatedPomodoros} pomodoros',
+                          '$completedCount completed',
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
-                        if (isSelected)
-                          const Text(
-                            'Active',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
+                        TextButton.icon(
+                          onPressed: controller.clearCompletedTasks,
+                          icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                          label: const Text('Clear done'),
+                        ),
                       ],
                     ),
-                    trailing: IconButton(
-                      tooltip: 'Delete task',
-                      onPressed: () => controller.deleteTask(task.id),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                    ),
                   ),
-                );
-              },
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                    itemCount: tasks.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final task = tasks[index];
+                      final isSelected = controller.activeTaskId == task.id;
+                      return Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          side: BorderSide(
+                            color: isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(
+                                    context,
+                                  ).colorScheme.outlineVariant.withValues(alpha: 0.4),
+                            width: isSelected ? 1.8 : 1,
+                          ),
+                        ),
+                        child: ListTile(
+                          onTap: () => controller.selectActiveTask(task.id),
+                          leading: Checkbox(
+                            value: task.isDone,
+                            onChanged: (_) => controller.toggleTaskDone(task.id),
+                          ),
+                          title: Text(
+                            task.title,
+                            style: TextStyle(
+                              decoration: task.isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _PriorityBadge(priority: task.priority),
+                              Text(
+                                '${task.completedPomodoros}/${task.estimatedPomodoros} pomodoros',
+                              ),
+                              if (isSelected)
+                                const Text(
+                                  'Active',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                            ],
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Delete task',
+                            onPressed: () => controller.deleteTask(task.id),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
     );
   }

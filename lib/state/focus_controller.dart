@@ -366,6 +366,20 @@ class FocusController extends ChangeNotifier {
     notifyListeners();
   }
 
+  int clearCompletedTasks() {
+    final before = _tasks.length;
+    _tasks.removeWhere((t) => t.isDone);
+    final removed = before - _tasks.length;
+    if (removed > 0) {
+      if (_activeTaskId != null && !_tasks.any((t) => t.id == _activeTaskId)) {
+        _activeTaskId = _tasks.isNotEmpty ? _tasks.first.id : null;
+      }
+      _persist();
+      notifyListeners();
+    }
+    return removed;
+  }
+
   void selectActiveTask(String? id) {
     _activeTaskId = id;
     _persist();
